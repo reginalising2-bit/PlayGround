@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#101611" />
+  <title>BLACKSITE — Extraction Protocol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js"}}</script>
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="game-canvas" aria-label="Blacksite first-person extraction game"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <section id="title-screen" class="screen visible">
+      <div class="title-top"><div class="brand-mark"><span class="brand-icon">B</span><span>BLACKSITE<span class="brand-sub">FIELD OPERATIONS</span></span></div><div class="build-tag">OPERATION 07 <i>•</i> NORTHERN EXCLUSION ZONE</div></div>
+      <div class="title-copy"><div class="eyebrow"><span class="pulse-dot"></span> SINGLE-OPERATOR DEPLOYMENT</div><h1>NO ONE<br><em>GETS LEFT.</em></h1><p class="lead">An extraction run into a dead zone. Recover the intel. Stay alive.<br>Make it to the extraction point before the perimeter closes.</p><button id="deploy-button" class="deploy-button"><span>DEPLOY TO SITE</span><b>→</b></button><div class="deploy-note"><span class="keycap">W A S D</span> MOVE <span class="divider">/</span> <span class="keycap">MOUSE</span> AIM <span class="divider">/</span> <span class="keycap">LMB</span> FIRE</div></div>
+      <div class="title-bottom"><div class="warning"><span>▲</span> HOSTILE PRESENCE CONFIRMED</div><div class="mission-stat"><span>THREAT LEVEL</span><strong>SEVERE</strong><span class="threat-bars"><i></i><i></i><i></i><i></i><i></i></span></div><div class="title-version">BLACKSITE / BUILD 0.7.4</div></div>
+    </section>
+
+    <section id="hud" class="hud hidden" aria-live="polite">
+      <header class="hud-top">
+        <div class="hud-brand"><span class="mini-mark">B</span><span>BLACKSITE<small>FIELD OPS</small></span></div>
+        <div class="objective-panel"><div class="objective-kicker"><span class="objective-dot"></span> CURRENT OBJECTIVE</div><div id="objective-text">RECOVER ENCRYPTED DATA <span id="drive-count">0 / 3</span></div><div class="objective-track"><i id="objective-progress"></i></div></div>
+        <div class="zone-status"><span class="zone-icon">⌖</span><div><small>ZONE STATUS</small><strong id="zone-status-text">CONTESTED</strong></div></div>
+      </header>
+      <div class="compass" id="compass"><span>N</span><i></i><span>NE</span><b>•</b><span>E</span><i></i><span>SE</span><b>•</b><span>S</span></div>
+      <div class="left-stack"><div class="vitals-card"><div class="card-label">OPERATOR <span>01</span></div><div class="health-row"><span class="health-cross">+</span><div class="meter"><div id="health-fill"></div></div><b id="health-value">100</b></div><div class="vitals-meta"><span>ARMOR <b id="armor-value">68</b></span><span>STAMINA <b id="stamina-value">100</b></span></div></div><div id="threat-callout" class="threat-callout hidden"><span>!</span><div><b>CONTACT</b><small>HOSTILE IN AREA</small></div></div></div>
+      <div class="right-stack"><div class="minimap-frame"><div class="mini-label">AO / SECTOR 04 <span>LIVE</span></div><div id="minimap" class="minimap"><div class="map-grid"></div><div class="map-road road-a"></div><div class="map-road road-b"></div><div class="map-building b-a"></div><div class="map-building b-b"></div><div class="map-building b-c"></div><div id="map-enemies"></div><div id="map-loot"></div><div class="map-player"><i></i></div><div class="map-extract"></div></div><div class="map-legend"><span><i class="legend-you"></i> YOU</span><span><i class="legend-hostile"></i> HOSTILE</span><span><i class="legend-objective"></i> INTEL</span></div></div><div class="radio-message"><div class="radio-icon">◉</div><div><small>COMMS / CONTROL</small><p id="radio-text">“Three drives. Then get to the smoke. Stay sharp.”</p></div></div></div>
+      <div class="crosshair" id="crosshair"><i></i><i></i><i></i><i></i><b></b></div>
+      <div class="interact-prompt hidden" id="interact-prompt"><span class="keycap">E</span><span id="interact-text">PICK UP DATA DRIVE</span></div>
+      <div class="extract-progress hidden" id="extract-progress"><div class="extract-heading">EXTRACTION IN PROGRESS <span id="extract-seconds">5.0</span></div><div class="extract-track"><i id="extract-fill"></i></div><small>HOLD POSITION — DO NOT LEAVE THE ZONE</small></div>
+      <div class="bottom-hud"><div class="ammo-block"><div class="ammo-top"><span>PRIMARY / M4A1</span><span class="fire-mode">● SEMI-AUTO</span></div><div class="ammo-count"><strong id="ammo-current">30</strong><span>/</span><b id="ammo-reserve">120</b><small>5.56 × 45</small></div></div><div class="weapon-condition"><div><span>WEAPON CONDITION</span><b>92%</b></div><i><em></em></i></div><div class="bottom-controls"><span><b>R</b> RELOAD</span><span><b>SHIFT</b> SPRINT</span><span><b>ESC</b> PAUSE</span></div></div>
+      <div id="hit-marker" class="hit-marker">×</div><div id="damage-flash" class="damage-flash"></div><div class="toast" id="toast"></div>
+      <div id="pause-overlay" class="pause-overlay hidden"><div class="pause-card"><div class="eyebrow">FIELD PAUSED</div><h2>TAKE A BREATH.</h2><p>Your extraction window is still open.</p><button id="resume-button" class="deploy-button"><span>RETURN TO OPERATION</span><b>→</b></button><small>WASD MOVE <i>•</i> SHIFT SPRINT <i>•</i> E INTERACT <i>•</i> R RELOAD</small></div></div>
+      <div id="end-overlay" class="pause-overlay hidden"><div class="pause-card"><div id="end-kicker" class="eyebrow">MISSION COMPLETE</div><h2 id="end-title">EXTRACTED.</h2><p id="end-copy">You made it out with the intel.</p><div class="debrief-stats"><span>INTEL RECOVERED <b id="debrief-intel">03 / 03</b></span><span>HOSTILES NEUTRALIZED <b id="debrief-hostiles">00</b></span><span>OPERATOR STATUS <b id="debrief-status">ALIVE</b></span></div><button id="retry-button" class="deploy-button"><span>RUN IT AGAIN</span><b>↻</b></button></div></div>
+    </section>
+    <div id="loading-screen" class="loading-screen"><span class="loader-mark">B</span><span>PREPARING INSERTION ZONE</span><i></i></div>
+  </main>
+</body>
+</html>
